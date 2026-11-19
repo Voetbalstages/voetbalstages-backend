@@ -76,7 +76,7 @@ export const seed = async ({ reset = false, refreshStale = false } = {}) => {
     organizationId,
     visibility,
     address: { streetAddress: `Sportlaan 1`, postcode, city, district: '', province: '', formatted: `Sportlaan 1, ${postcode} ${city}`, lat, lng },
-    extInfo: `<p>Praktische info voor ${name}: parking, kleedkamers en een cafetaria.</p>`,
+    extInfo: `https://www.voetbalstages.test/info/${path}`,
     message: ''
   })
   const antwerpen = loc('Antwerpen', 'antwerpen', orgV, 'Antwerpen', '2000', 51.2194, 4.4025)

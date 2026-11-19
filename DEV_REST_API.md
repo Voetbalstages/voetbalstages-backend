@@ -208,7 +208,7 @@ Location object:
   "address": { "streetAddress": "…", "postcode": "2000", "district": "", "city": "Antwerpen",
                "lat": 51.21, "lng": 4.41 },
   "addressString": "Straat 1, 2000 Antwerpen",
-  "extInfo": "<html>",
+  "extInfo": "https://…",      // link to external info about the location
   "message": "<html>",
   "organization": { "id": "…", "name": "Voetbalstages" }
 }
