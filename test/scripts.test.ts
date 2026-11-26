@@ -18,8 +18,16 @@ describe('seed guard', () => {
     await seed({ reset: true, emailFrom: 'info@voetbalstages.be' })
     expect(await isTestData()).toBe(true)
     expect((await SettingsModel.findOne().lean())?.emailFrom).toBe('info@voetbalstages.be')
-    await Organizations.collection.updateOne({ path: 'v' }, { $set: { mollieProfileId: 'pfl_real' } })
+    await Users.collection.deleteOne({ email: 'admin@voetbalstages.test' })
     expect(await isTestData()).toBe(false)
+  })
+
+  it('gives the seeded organizations a real Mollie profile when asked', async () => {
+    await seed({ mollieProfileId: 'pfl_abc123' })
+    const profiles = (await Organizations.find().lean()).map(o => o.mollieProfileId)
+    expect(profiles).toEqual(['pfl_abc123', 'pfl_abc123'])
+    // Still test data: the profile is no sign of a live database.
+    expect(await isTestData()).toBe(true)
   })
 })
 

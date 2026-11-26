@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it } from 'bun:test'
-import { env } from '../src/env.js'
 import { mollieHttp } from '../src/services/mollie.js'
 
 const realFetch = globalThis.fetch
@@ -34,23 +33,9 @@ const input = {
 describe('Mollie requests', () => {
   afterEach(() => {
     globalThis.fetch = realFetch
-    env.MOLLIE_API_KEY = ''
   })
 
-  it('with a test API key: no profile, test mode or platform fee', async () => {
-    stub()
-    env.MOLLIE_API_KEY = 'test_abcdefghij1234567890'
-    await mollieHttp.createPayment(input)
-    await mollieHttp.getPayment('tr_abc')
-    expect(calls.map(c => c.url)).toEqual([
-      'https://api.mollie.com/v2/payments',
-      'https://api.mollie.com/v2/payments/tr_abc'
-    ])
-    expect(calls.every(c => c.auth === 'Bearer test_abcdefghij1234567890')).toBe(true)
-    expect(Object.keys(calls[0]!.body!).sort()).toEqual(['amount', 'description', 'metadata', 'redirectUrl', 'webhookUrl'])
-  })
-
-  it('with the OAuth app: the organization profile, test mode and fee', async () => {
+  it('are made through the OAuth app: organization profile, test mode and platform fee', async () => {
     stub()
     await mollieHttp.createPayment(input)
     await mollieHttp.getPayment('tr_abc')

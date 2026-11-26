@@ -86,6 +86,28 @@ describe('POST /orders', () => {
     expect(mollie.created[0]!.applicationFee).toBeUndefined()
   })
 
+  it('takes the fee for every registration when the rest of a deposit is paid', async () => {
+    const w = await world()
+    const sibling = await seedStudent(w.userId, 'Sibling')
+    const orderId = '20260101-000009'
+    for (const studentId of [w.studentId, sibling]) {
+      await seedRegistration({ userId: w.userId, studentId, campId: w.campId, organizationId: w.orgId, orderId, status: 'deposited', paid: 50 })
+    }
+    const mollie = new FakeMollie().install()
+    const res = await api('POST', `/orders/${orderId}/payment`, {}, { cookie: w.cookie })
+    expect(res.status).toBe(200)
+    expect(mollie.created[0]).toMatchObject({ amount: 290, applicationFee: { amount: 2 } })
+  })
+
+  it('a small rest, mostly covered by credit, carries only the fee Mollie allows', async () => {
+    const w = await world()
+    await Users.updateOne({ _id: w.userId }, { $set: { credit: 194 } })
+    const mollie = new FakeMollie().install()
+    await api('POST', '/orders', { registrations: [item(w.campId, w.studentId)], payNow: true }, { cookie: w.cookie })
+    // EUR 1 left: at most 1 - 0.35 - 6% = 0.59, less than the fee of 1 per registration.
+    expect(mollie.created[0]).toMatchObject({ amount: 1, applicationFee: { amount: 0.59 } })
+  })
+
   it('refuses a deposit when the camp is in the force-pay window', async () => {
     const w = await world()
     const soon = await seedCamp(w.locationId, w.orgId, { from: daysFromNow(5), to: daysFromNow(9) })

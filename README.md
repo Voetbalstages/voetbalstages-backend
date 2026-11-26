@@ -133,9 +133,9 @@ Deploy it as below, with:
 |---|---|---|
 | `APP_ENV` | `production` | `production` |
 | `MONGO_URI` | a separate test database | the existing database |
-| `MOLLIE_API_KEY` | `test_...` | empty |
 | `MOLLIE_TESTMODE` | `true` | `false` |
-| `MOLLIE_CLIENT_ID`, `_SECRET`, `_REFRESH_TOKEN` | empty | the OAuth app |
+| `MOLLIE_CLIENT_ID`, `_SECRET`, `_REFRESH_TOKEN` | the OAuth app | the same |
+| `APPLICATION_FEE` | the fee, e.g. `4.6` | the same |
 | `MAIL_DISABLED` | `false`: login links are real mails | `false` |
 | `SHOP_URL` | the preview website | `https://www.voetbalstages.be` |
 | `DEV_TOOLS`, `N8N_WEBHOOK_URL` | unset | `N8N_WEBHOOK_URL` if wanted |
@@ -143,12 +143,27 @@ Deploy it as below, with:
 Fill the test database from the app's terminal (it refuses a database with other data in it):
 
 ```sh
-SEED_FORCE=true bun scripts/seed.ts
+SEED_FORCE=true SEED_MOLLIE_PROFILE_ID=pfl_xxxxxxxx bun scripts/seed.ts
 SEED_FORCE=true bun scripts/seed-shop.ts
 bun scripts/grant-admin.ts you@example.com
 ```
 
 Seeded accounts (`@voetbalstages.test`) can't receive mail: log in with your own address.
+
+## Mollie and the platform fee
+
+Payments go through the platform's **Mollie Connect app**: the three `MOLLIE_...` credentials give
+an access token for the account that authorised the app, and each payment is made on the
+**Mollie Profile ID** of the organization (set in the admin). `APPLICATION_FEE` times the number of
+registrations being paid is sent along as the payment's
+[application fee](https://docs.mollie.com/docs/application-fees), which Mollie moves to the app
+owner:
+
+- on full payments, including the payment of the rest after a deposit; not on the deposit itself;
+- nothing when store credit covers everything, as no payment is made;
+- at most the amount minus EUR 0.35 and 6% of it (Mollie's limit), when little is left to pay.
+
+Test payments move no money, so no fee appears in test mode: check it with one small live payment.
 
 ## Deploy (Coolify)
 
@@ -175,9 +190,8 @@ One-time setup:
 | `MAIL_DISABLED` | `false` in production |
 | `AWS_SES_REGION`, `AWS_SES_USER_KEY`, `AWS_SES_USER_SECRET` | same SES user as the old backend |
 | `MOLLIE_CLIENT_ID`, `MOLLIE_CLIENT_SECRET`, `MOLLIE_REFRESH_TOKEN` | same Mollie OAuth app |
-| `MOLLIE_API_KEY` | test deployments only: a `test_...` key instead of the OAuth app |
 | `MOLLIE_TESTMODE` | `false` in production |
-| `APPLICATION_FEE` | platform fee per registration in EUR |
+| `APPLICATION_FEE` | platform fee per registration in EUR (required; `0` for none) |
 | `AWS_S3_USER_KEY`, `AWS_S3_USER_SECRET` | optional; logo uploads to the `voetbalstages` bucket (`POST /api/v1/uploads/logo`), `502` without them |
 | `GOOGLE_PLACES_API_KEY` | optional; address lookup (`/api/v1/places/*`), those routes answer `502` without it |
 | `N8N_WEBHOOK_URL`, `BUGSNAG_API_KEY` | optional |

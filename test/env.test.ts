@@ -5,7 +5,8 @@ const base = {
   MONGO_URI: 'mongodb://localhost/x',
   API_URL: 'https://api.test',
   SHOP_URL: 'https://shop.test',
-  CORS_ORIGINS: 'https://shop.test'
+  CORS_ORIGINS: 'https://shop.test',
+  APPLICATION_FEE: '4.6'
 }
 
 const load = (extra: Record<string, string>) =>
@@ -19,13 +20,15 @@ describe('environment guard', () => {
     expect(load({ DEV_TOOLS: 'true' }).exitCode).toBe(1)
   })
 
-  it('takes a Mollie test key only, and only in test mode', () => {
-    expect(load({ MOLLIE_API_KEY: 'test_abcdefghij1234567890' }).exitCode).toBe(0)
-    expect(load({ MOLLIE_API_KEY: 'live_abcdefghij1234567890' }).exitCode).toBe(1)
-    const live = load({ MOLLIE_API_KEY: 'test_abcdefghij1234567890', MOLLIE_TESTMODE: 'false' })
-    expect(live.exitCode).toBe(1)
-    expect(live.stderr.toString()).toContain('MOLLIE_API_KEY')
-    expect(load({ MOLLIE_TESTMODE: 'false' }).exitCode).toBe(0)
+  it('wants the platform fee said out loud on a production server', () => {
+    const server = { NODE_ENV: 'production', APP_ENV: 'production' }
+    const forgotten = load({ ...server, APPLICATION_FEE: '' })
+    expect(forgotten.exitCode).toBe(1)
+    expect(forgotten.stderr.toString()).toContain('APPLICATION_FEE')
+    expect(load({ ...server, APPLICATION_FEE: '4,6' }).exitCode).toBe(1)
+    expect(load({ ...server, APPLICATION_FEE: '0' }).exitCode).toBe(0)
+    expect(load(server).exitCode).toBe(0)
+    expect(load({ NODE_ENV: 'production', APP_ENV: 'staging', APPLICATION_FEE: '' }).exitCode).toBe(0)
   })
 
   it('allows DEV_TOOLS on local and staging, and production without it', () => {

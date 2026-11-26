@@ -13,7 +13,7 @@ import {
   type UserDoc
 } from '../db/models/index.js'
 import { badGateway, conflict } from '../lib/errors.js'
-import { calculateCampCost, round2 } from '../lib/cost.js'
+import { applicationFee, calculateCampCost, round2 } from '../lib/cost.js'
 import { currency } from '../lib/dates.js'
 import { logger, reportError } from '../logger.js'
 import type { CampLike, RegistrationLike } from '../serializers/index.js'
@@ -198,7 +198,13 @@ export const charge = async ({
     if (!org) throw new Error(`Organization ${organizationId} not found`)
 
     const anyDeposit = depositMode
-    const fee = round2(env.APPLICATION_FEE * plans.length)
+    // No fee on a deposit: it comes with the payment of the rest.
+    const perRegistration = anyDeposit ? 0 : (env.APPLICATION_FEE ?? 0)
+    const fee = applicationFee(remaining, plans.length, perRegistration)
+    const wanted = round2(perRegistration * plans.length)
+    if (fee < wanted) {
+      logger.warn({ orderId, remaining, wanted, fee }, 'application fee lowered to what Mollie allows')
+    }
     let payment: MolliePayment
     try {
       payment = await mollie().createPayment({
@@ -213,11 +219,9 @@ export const charge = async ({
           organizationId: String(organizationId)
         },
         profileId: org.mollieProfileId,
-        ...(!anyDeposit &&
-          fee > 0 &&
-          fee < remaining && {
-            applicationFee: { amount: fee, description: 'Platform kost shop.voetbalstages.be' }
-          })
+        ...(fee > 0 && {
+          applicationFee: { amount: fee, description: 'Platform kost shop.voetbalstages.be' }
+        })
       })
     } catch (err) {
       reportError(err, { orderId })

@@ -36,17 +36,14 @@ const schema = z
   AWS_SES_USER_KEY: z.string().default(''),
   AWS_SES_USER_SECRET: z.string().default(''),
 
-  // A Mollie *test* API key (`test_...`), for a deployment that only handles test payments. When set
-  // it replaces the OAuth app below: no per-organization profile and no application fee.
-  MOLLIE_API_KEY: z
-    .string()
-    .default('')
-    .refine(key => !key || /^test_\w{10,}$/.test(key), 'Only a Mollie test key (test_...) is allowed'),
+  // The platform's Mollie Connect app: payments are made for each organization's profile.
   MOLLIE_CLIENT_ID: z.string().default(''),
   MOLLIE_CLIENT_SECRET: z.string().default(''),
   MOLLIE_REFRESH_TOKEN: z.string().default(''),
   MOLLIE_TESTMODE: bool.default(true),
-  APPLICATION_FEE: z.coerce.number().min(0).default(0),
+  // The platform's share per registration in EUR, taken from full payments. Production wants it
+  // said out loud (0 for none): forgetting it would silently cost the platform its fee.
+  APPLICATION_FEE: z.preprocess(v => (v === '' ? undefined : v), z.coerce.number().min(0).optional()),
 
   // Local development only: logs magic-link URLs and replaces Mollie with a fake checkout page.
   DEV_TOOLS: bool.default(false),
@@ -65,9 +62,9 @@ const schema = z
     path: ['DEV_TOOLS'],
     message: 'DEV_TOOLS (fake payments, logged login links) must not be enabled when APP_ENV=production'
   })
-  .refine(e => !e.MOLLIE_API_KEY || e.MOLLIE_TESTMODE, {
-    path: ['MOLLIE_API_KEY'],
-    message: 'MOLLIE_API_KEY is for test payments: remove it when MOLLIE_TESTMODE=false'
+  .refine(e => e.APP_ENV !== 'production' || e.NODE_ENV !== 'production' || e.APPLICATION_FEE !== undefined, {
+    path: ['APPLICATION_FEE'],
+    message: 'Set APPLICATION_FEE, the platform fee per registration in EUR (0 for none)'
   })
 
 export type Env = z.infer<typeof schema>

@@ -40,12 +40,14 @@ const wipe = () =>
  * is off. With `refreshStale`, existing data is wiped and re-seeded once no camp starts in the
  * future any more (seeded dates are relative to the seed time, so a persistent database rots).
  * `emailFrom` is the sender of the shop's mails: it must be a real, verified address when mails
- * are actually sent.
+ * are actually sent. `mollieProfileId` is the real Mollie profile of both organizations, needed as
+ * soon as payments go to Mollie.
  */
 export const seed = async ({
   reset = false,
   refreshStale = false,
-  emailFrom = 'dev@voetbalstages.test'
+  emailFrom = 'dev@voetbalstages.test',
+  mollieProfileId = ''
 } = {}) => {
   if (reset) await wipe()
   else if ((await SettingsModel.countDocuments()) > 0) {
@@ -70,8 +72,8 @@ export const seed = async ({
   const orgV = id()
   const orgK = id()
   await Organizations.collection.insertMany([
-    { _id: orgV, name: 'Voetbalstages', path: 'v', mollieProfileId: 'pfl_devvoetbal', terms: '<h1>Voetbalstages</h1><p>Voorwaarden van Voetbalstages.</p>' },
-    { _id: orgK, name: 'Keeper Academy', path: 'keeper', mollieProfileId: 'pfl_devkeeper', terms: '<h1>Keeper Academy</h1><p>Voorwaarden van Keeper Academy.</p>' }
+    { _id: orgV, name: 'Voetbalstages', path: 'v', mollieProfileId: mollieProfileId || 'pfl_devvoetbal', terms: '<h1>Voetbalstages</h1><p>Voorwaarden van Voetbalstages.</p>' },
+    { _id: orgK, name: 'Keeper Academy', path: 'keeper', mollieProfileId: mollieProfileId || 'pfl_devkeeper', terms: '<h1>Keeper Academy</h1><p>Voorwaarden van Keeper Academy.</p>' }
   ])
 
   // --- locations
@@ -243,6 +245,11 @@ if (import.meta.main) {
   const { connectDb, disconnectDb } = await import('../src/db/connection.js')
   const { requireForce, requireTestData } = await import('./guard.js')
 
+  const mollieProfileId = process.env.SEED_MOLLIE_PROFILE_ID ?? ''
+  if (mollieProfileId && !/^pfl_[A-Za-z0-9]+$/.test(mollieProfileId)) {
+    console.error('SEED_MOLLIE_PROFILE_ID must look like pfl_xxxxxxxx')
+    process.exit(1)
+  }
   requireForce(env.MONGO_URI)
   await connectDb(env.MONGO_URI)
   await requireTestData(env.MONGO_URI)
@@ -251,6 +258,7 @@ if (import.meta.main) {
   const done = await seed({
     reset,
     refreshStale,
+    mollieProfileId,
     ...(!env.MAIL_DISABLED && { emailFrom: env.MAIL_FROM_FALLBACK })
   })
   await disconnectDb()

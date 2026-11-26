@@ -12,9 +12,12 @@ export const mongoHost = (uri: string) =>
 
 export const isLocal = (uri: string) => LOCAL.includes(mongoHost(uri))
 
-/** True for an empty database, or one that carries the marker organisation of `seed.ts`. */
+/**
+ * True for an empty database, or one with the admin account of `seed.ts`: no real address ends in
+ * `.test`. The organizations don't count, their Mollie profiles are real ones on a test deployment.
+ */
 export const isTestData = async () =>
-  !!(await Organizations.exists({ path: 'v', mollieProfileId: 'pfl_devvoetbal' })) ||
+  !!(await Users.exists({ email: 'admin@voetbalstages.test', role: 'ADMIN' })) ||
   (!(await Organizations.exists({})) && !(await Users.exists({})))
 
 /** Call before connecting: ends the process when a remote database was not asked for explicitly. */

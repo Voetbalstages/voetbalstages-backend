@@ -8,6 +8,17 @@ export const isBefore = (from: Date | string | number, days: number, now = Date.
 
 export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100
 
+/**
+ * The platform's share of a payment: a fee per registration. Mollie refuses a fee that leaves too
+ * little for its own costs (at most the amount minus €0.35 and 6% of it), so a small payment,
+ * mostly covered by store credit, carries what fits. https://docs.mollie.com/docs/application-fees
+ */
+export const applicationFee = (amount: number, registrations: number, perRegistration: number) => {
+  const wanted = Math.round(perRegistration * 100) * registrations
+  const allowed = Math.floor((Math.round(amount * 100) * 94) / 100) - 35
+  return Math.max(0, Math.min(wanted, allowed)) / 100
+}
+
 export interface CostDetail {
   cost: number
   currentDiscount: number
