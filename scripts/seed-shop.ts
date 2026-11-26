@@ -2,6 +2,7 @@
  * Adds realistic shop data on top of `bun run seed`: the three real locations and stages with the
  * production period keys (`krokus`, `pasen_1`, `zomer_3`, ...), which the website's season pages
  * rely on. Additive and repeatable; the generic dev locations are taken off the shop's lists.
+ * Local databases, or a remote test database with SEED_FORCE=true (see `guard.ts`).
  *
  *   bun --env-file=<env> scripts/seed-shop.ts
  */
@@ -9,14 +10,11 @@ import { Types } from 'mongoose'
 import { Camps, Locations, Organizations } from '../src/db/models/index.js'
 import { connectDb, disconnectDb } from '../src/db/connection.js'
 import { env } from '../src/env.js'
+import { requireForce, requireTestData } from './guard.js'
 
-const host = /^mongodb(?:\+srv)?:\/\/(?:[^@/]*@)?([^/:?,]+)/.exec(env.MONGO_URI)?.[1] ?? ''
-if (!['localhost', '127.0.0.1', '::1', 'mongo', 'host.docker.internal'].includes(host)) {
-  console.error(`Refusing to seed "${host}": only local databases are allowed.`)
-  process.exit(1)
-}
-
+requireForce(env.MONGO_URI)
 await connectDb(env.MONGO_URI)
+await requireTestData(env.MONGO_URI)
 
 const org = await Organizations.findOne({ path: 'v' }).lean()
 if (!org) {

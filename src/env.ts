@@ -36,6 +36,12 @@ const schema = z
   AWS_SES_USER_KEY: z.string().default(''),
   AWS_SES_USER_SECRET: z.string().default(''),
 
+  // A Mollie *test* API key (`test_...`), for a deployment that only handles test payments. When set
+  // it replaces the OAuth app below: no per-organization profile and no application fee.
+  MOLLIE_API_KEY: z
+    .string()
+    .default('')
+    .refine(key => !key || /^test_\w{10,}$/.test(key), 'Only a Mollie test key (test_...) is allowed'),
   MOLLIE_CLIENT_ID: z.string().default(''),
   MOLLIE_CLIENT_SECRET: z.string().default(''),
   MOLLIE_REFRESH_TOKEN: z.string().default(''),
@@ -58,6 +64,10 @@ const schema = z
   .refine(e => !(e.DEV_TOOLS && e.APP_ENV === 'production'), {
     path: ['DEV_TOOLS'],
     message: 'DEV_TOOLS (fake payments, logged login links) must not be enabled when APP_ENV=production'
+  })
+  .refine(e => !e.MOLLIE_API_KEY || e.MOLLIE_TESTMODE, {
+    path: ['MOLLIE_API_KEY'],
+    message: 'MOLLIE_API_KEY is for test payments: remove it when MOLLIE_TESTMODE=false'
   })
 
 export type Env = z.infer<typeof schema>

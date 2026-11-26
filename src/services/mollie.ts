@@ -51,12 +51,14 @@ const accessToken = async () => {
 
 const money = (n: number) => ({ currency: 'EUR', value: n.toFixed(2) })
 
+const authorization = async () => `Bearer ${env.MOLLIE_API_KEY || (await accessToken())}`
+
 const httpGateway: MollieGateway = {
   async createPayment(input) {
     const res = await fetch(`${API}/payments`, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${await accessToken()}`,
+        Authorization: await authorization(),
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
@@ -65,13 +67,16 @@ const httpGateway: MollieGateway = {
         redirectUrl: input.redirectUrl,
         webhookUrl: input.webhookUrl,
         metadata: input.metadata,
-        profileId: input.profileId,
-        testmode: env.MOLLIE_TESTMODE,
-        ...(input.applicationFee && {
-          applicationFee: {
-            amount: money(input.applicationFee.amount),
-            description: input.applicationFee.description
-          }
+        // An API key belongs to one profile and one mode; the rest is for the platform's OAuth app.
+        ...(!env.MOLLIE_API_KEY && {
+          profileId: input.profileId,
+          testmode: env.MOLLIE_TESTMODE,
+          ...(input.applicationFee && {
+            applicationFee: {
+              amount: money(input.applicationFee.amount),
+              description: input.applicationFee.description
+            }
+          })
         })
       })
     })
@@ -81,8 +86,9 @@ const httpGateway: MollieGateway = {
 
   async getPayment(id) {
     if (!/^tr_[A-Za-z0-9]+$/.test(id)) return null
-    const res = await fetch(`${API}/payments/${id}?testmode=${env.MOLLIE_TESTMODE}`, {
-      headers: { Authorization: `Bearer ${await accessToken()}` }
+    const mode = env.MOLLIE_API_KEY ? '' : `?testmode=${env.MOLLIE_TESTMODE}`
+    const res = await fetch(`${API}/payments/${id}${mode}`, {
+      headers: { Authorization: await authorization() }
     })
     if (res.status === 404) return null
     if (!res.ok) throw new Error(`Mollie get payment failed: ${res.status}`)
@@ -91,6 +97,8 @@ const httpGateway: MollieGateway = {
 }
 
 const defaultGateway: MollieGateway = env.DEV_TOOLS ? fakeGateway : httpGateway
+/** Exported for the tests of the real requests. */
+export const mollieHttp = httpGateway
 let gateway: MollieGateway = defaultGateway
 
 export const mollie = (): MollieGateway => gateway

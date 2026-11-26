@@ -124,6 +124,32 @@ the fake checkout at `$API_URL/api/v1/dev/checkout/<id>`. Mail is not sent in st
 are listed in the local section above. Staging login links sit in the logs, so only give Coolify
 access to people who may use staging.
 
+## Production-shaped deployment on test data
+
+`api.voetbalstages.be` can run on a test database first, so that going live only changes settings.
+Deploy it as below, with:
+
+| Variable | While testing | Live |
+|---|---|---|
+| `APP_ENV` | `production` | `production` |
+| `MONGO_URI` | a separate test database | the existing database |
+| `MOLLIE_API_KEY` | `test_...` | empty |
+| `MOLLIE_TESTMODE` | `true` | `false` |
+| `MOLLIE_CLIENT_ID`, `_SECRET`, `_REFRESH_TOKEN` | empty | the OAuth app |
+| `MAIL_DISABLED` | `false`: login links are real mails | `false` |
+| `SHOP_URL` | the preview website | `https://www.voetbalstages.be` |
+| `DEV_TOOLS`, `N8N_WEBHOOK_URL` | unset | `N8N_WEBHOOK_URL` if wanted |
+
+Fill the test database from the app's terminal (it refuses a database with other data in it):
+
+```sh
+SEED_FORCE=true bun scripts/seed.ts
+SEED_FORCE=true bun scripts/seed-shop.ts
+bun scripts/grant-admin.ts you@example.com
+```
+
+Seeded accounts (`@voetbalstages.test`) can't receive mail: log in with your own address.
+
 ## Deploy (Coolify)
 
 On every push to `main`, GitHub Actions runs typecheck + tests, then builds and pushes
@@ -149,6 +175,7 @@ One-time setup:
 | `MAIL_DISABLED` | `false` in production |
 | `AWS_SES_REGION`, `AWS_SES_USER_KEY`, `AWS_SES_USER_SECRET` | same SES user as the old backend |
 | `MOLLIE_CLIENT_ID`, `MOLLIE_CLIENT_SECRET`, `MOLLIE_REFRESH_TOKEN` | same Mollie OAuth app |
+| `MOLLIE_API_KEY` | test deployments only: a `test_...` key instead of the OAuth app |
 | `MOLLIE_TESTMODE` | `false` in production |
 | `APPLICATION_FEE` | platform fee per registration in EUR |
 | `AWS_S3_USER_KEY`, `AWS_S3_USER_SECRET` | optional; logo uploads to the `voetbalstages` bucket (`POST /api/v1/uploads/logo`), `502` without them |

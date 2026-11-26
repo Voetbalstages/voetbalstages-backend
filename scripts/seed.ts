@@ -39,8 +39,14 @@ const wipe = () =>
  * Inserts the dev dataset. Returns false (and writes nothing) when data already exists and `reset`
  * is off. With `refreshStale`, existing data is wiped and re-seeded once no camp starts in the
  * future any more (seeded dates are relative to the seed time, so a persistent database rots).
+ * `emailFrom` is the sender of the shop's mails: it must be a real, verified address when mails
+ * are actually sent.
  */
-export const seed = async ({ reset = false, refreshStale = false } = {}) => {
+export const seed = async ({
+  reset = false,
+  refreshStale = false,
+  emailFrom = 'dev@voetbalstages.test'
+} = {}) => {
   if (reset) await wipe()
   else if ((await SettingsModel.countDocuments()) > 0) {
     const stale = refreshStale && (await Camps.countDocuments({ from: { $gt: new Date() } })) === 0
@@ -54,7 +60,7 @@ export const seed = async ({ reset = false, refreshStale = false } = {}) => {
     depositDays: 14,
     forcePayDays: 14,
     cancelDays: 14,
-    emailFrom: 'dev@voetbalstages.test',
+    emailFrom,
     terms: '<h1>Algemene voorwaarden</h1><p>Dev terms. Not legal text.</p>',
     createdAt: new Date(),
     updatedAt: new Date()
@@ -235,18 +241,18 @@ export const seed = async ({ reset = false, refreshStale = false } = {}) => {
 if (import.meta.main) {
   const { env } = await import('../src/env.js')
   const { connectDb, disconnectDb } = await import('../src/db/connection.js')
+  const { requireForce, requireTestData } = await import('./guard.js')
 
-  const host = /^mongodb(?:\+srv)?:\/\/(?:[^@/]*@)?([^/:?,]+)/.exec(env.MONGO_URI)?.[1] ?? ''
-  const local = ['localhost', '127.0.0.1', '::1', 'mongo', 'host.docker.internal']
-  if (!local.includes(host) && process.env.SEED_FORCE !== 'true') {
-    console.error(`Refusing to seed "${host}": only local databases are allowed (set SEED_FORCE=true to override).`)
-    process.exit(1)
-  }
-
+  requireForce(env.MONGO_URI)
   await connectDb(env.MONGO_URI)
+  await requireTestData(env.MONGO_URI)
   const reset = process.argv.includes('--reset')
   const refreshStale = process.env.SEED_REFRESH_STALE === 'true'
-  const done = await seed({ reset, refreshStale })
+  const done = await seed({
+    reset,
+    refreshStale,
+    ...(!env.MAIL_DISABLED && { emailFrom: env.MAIL_FROM_FALLBACK })
+  })
   await disconnectDb()
 
   if (!done) {
