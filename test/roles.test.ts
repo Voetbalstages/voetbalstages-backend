@@ -19,7 +19,7 @@ describe('role checks on shared routes', () => {
   })
 
   const adminWrites: [string, string, unknown][] = [
-    ['POST', '/organizations', { name: 'N', path: 'n', mollieProfileId: 'pfl_x1', terms: 't' }],
+    ['POST', '/organizations', { name: 'N', path: 'n', mollieProfileId: 'pfl_x1' }],
     ['PATCH', '/organizations/507f1f77bcf86cd799439011', { name: 'x' }],
     ['POST', '/locations', { name: 'N', path: 'n', organizationId: '507f1f77bcf86cd799439011' }],
     ['PATCH', '/locations/507f1f77bcf86cd799439011', { name: 'x' }],
@@ -91,12 +91,13 @@ describe('role checks on shared routes', () => {
     expect(await names('/locations', await staff('MANAGER', [w.orgId]))).not.toContain(String(hiddenLoc))
   })
 
-  it('organizations expose the Mollie profile and terms to staff only', async () => {
+  it('organizations expose the Mollie profile to staff only', async () => {
     const w = await world()
     expect((await api('GET', `/organizations/${w.orgId}`)).body.mollieProfileId).toBeUndefined()
     expect((await api('GET', `/organizations/${w.orgId}`, undefined, { cookie: w.cookie })).body.mollieProfileId).toBeUndefined()
     const admin = await api('GET', `/organizations/${w.orgId}`, undefined, { cookie: await staff('ADMIN') })
-    expect(admin.body).toMatchObject({ mollieProfileId: 'pfl_abcdefghij', terms: '<p>Org terms</p>' })
+    expect(admin.body.mollieProfileId).toBe('pfl_abcdefghij')
+    expect(admin.body.terms).toBeUndefined()
     const mgr = await staff('MANAGER', [w.orgId])
     expect((await api('GET', `/organizations/${w.orgId}`, undefined, { cookie: mgr })).body.mollieProfileId).toBe('pfl_abcdefghij')
     expect((await api('GET', '/organizations')).body[0].mollieProfileId).toBeUndefined()
@@ -134,14 +135,14 @@ describe('admin organizations & locations', () => {
   it('creates, validates and updates an organization', async () => {
     await world()
     const cookie = await staff('ADMIN')
-    const bad = await api('POST', '/organizations', { name: 'N', path: 'n', mollieProfileId: 'x', terms: 't' }, { cookie })
+    const bad = await api('POST', '/organizations', { name: 'N', path: 'n', mollieProfileId: 'x' }, { cookie })
     expect(bad.status).toBe(400)
-    const ok = await api('POST', '/organizations', { name: 'Nieuw', path: 'nieuw', mollieProfileId: 'pfl_abc123', terms: '<p>t</p>' }, { cookie })
+    const ok = await api('POST', '/organizations', { name: 'Nieuw', path: 'nieuw', mollieProfileId: 'pfl_abc123' }, { cookie })
     expect(ok.status).toBe(201)
     expect(ok.body.mollieProfileId).toBe('pfl_abc123')
-    const dup = await api('POST', '/organizations', { name: 'X', path: 'NIEUW', mollieProfileId: 'pfl_abc123', terms: 't' }, { cookie })
+    const dup = await api('POST', '/organizations', { name: 'X', path: 'NIEUW', mollieProfileId: 'pfl_abc123' }, { cookie })
     expect(dup.body.error.code).toBe('VALIDATION_ERROR') // uppercase not a slug
-    const dup2 = await api('POST', '/organizations', { name: 'X', path: 'nieuw', mollieProfileId: 'pfl_abc123', terms: 't' }, { cookie })
+    const dup2 = await api('POST', '/organizations', { name: 'X', path: 'nieuw', mollieProfileId: 'pfl_abc123' }, { cookie })
     expect(dup2.body.error.code).toBe('PATH_TAKEN')
     const patched = await api('PATCH', `/organizations/${ok.body.id}`, { name: 'Nieuw 2' }, { cookie })
     expect(patched.body.name).toBe('Nieuw 2')

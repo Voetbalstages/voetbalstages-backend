@@ -68,7 +68,7 @@ describe('public catalogue', () => {
     expect(free).toBeTruthy()
   })
 
-  it('serves organizations, terms and the public settings subset', async () => {
+  it('serves organizations and the public settings subset', async () => {
     await seedSettings({ earlyBirdToInc: new Date('2026-05-01T00:00:00Z') })
     const org = await seedOrg()
     expect((await api('GET', `/organizations/${org}`)).body).toEqual({
@@ -78,8 +78,9 @@ describe('public catalogue', () => {
       url: 'https://shop.test/v'
     })
     expect((await api('GET', '/organizations/by-path/v')).body.id).toBe(String(org))
-    expect((await api('GET', '/organizations/v/terms')).body).toEqual({ terms: '<p>Org terms</p>' })
-    expect((await api('GET', '/terms')).body).toEqual({ terms: '<p>Global terms</p>' })
+    // The terms live in the website's CMS.
+    expect((await api('GET', '/organizations/v/terms')).status).toBe(404)
+    expect((await api('GET', '/terms')).status).toBe(404)
     expect((await api('GET', '/settings')).body).toEqual({ earlyBirdToInc: '2026-05-01T00:00:00.000Z' })
   })
 

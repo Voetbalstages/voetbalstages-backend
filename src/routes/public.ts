@@ -11,23 +11,12 @@ const app = router()
 app.openapi(
   createRoute({
     method: 'get',
-    path: '/terms',
-    tags: ['Settings'],
-    summary: 'Global terms (HTML)',
-    responses: { 200: json(z.object({ terms: z.string() })) }
-  }),
-  async c => c.json({ terms: (await getSettings()).terms ?? '' }, 200)
-)
-
-app.openapi(
-  createRoute({
-    method: 'get',
     path: '/settings',
     tags: ['Settings'],
     summary: 'Settings',
     description:
       'Public: only `earlyBirdToInc`. **Staff (ADMIN/MANAGER) additionally get** the day counts, ' +
-      'discount, `emailFrom` and `terms`. Deposit/cancel/force-pay effects are already baked into ' +
+      'discount and `emailFrom`. Deposit/cancel/force-pay effects are already baked into ' +
       '`costDetail` and `canCancel`.',
     responses: { 200: json(SettingsSchema) }
   }),
@@ -54,8 +43,7 @@ app.openapi(
                 depositDays: z.number().int().min(0).max(365),
                 forcePayDays: z.number().int().min(0).max(365),
                 cancelDays: z.number().int().min(0).max(365),
-                emailFrom: z.string().max(200),
-                terms: z.string().max(200_000)
+                emailFrom: z.string().max(200)
               })
               .strict()
               .partial()

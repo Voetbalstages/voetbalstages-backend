@@ -7,7 +7,8 @@ const organizationSchema = new Schema(
     name: String,
     path: { type: String, required: true },
     mollieProfileId: { type: String, required: true },
-    terms: { type: String, required: true }
+    // Only the old shop reads this: the terms now live in the website's CMS.
+    terms: { type: String, default: '' }
   },
   { ...legacy }
 )

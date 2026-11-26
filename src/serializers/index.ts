@@ -121,16 +121,15 @@ export interface OrganizationLike {
   name?: string | null
   path: string
   mollieProfileId?: string | null
-  terms?: string | null
 }
 
-/** `staff` adds the Mollie profile id and terms. */
+/** `staff` adds the Mollie profile id. */
 export const serializeOrganization = (o: OrganizationLike, staff = false): OrganizationJson => ({
   id: String(o._id),
   name: str(o.name),
   path: o.path,
   url: `${env.SHOP_URL}/${o.path}`,
-  ...(staff && { mollieProfileId: str(o.mollieProfileId), terms: str(o.terms) })
+  ...(staff && { mollieProfileId: str(o.mollieProfileId) })
 })
 
 const orgRefs = async (ids: (Id | null | undefined)[]) => {
@@ -460,7 +459,6 @@ export const serializeSettings = (s: Settings, staff = false) => ({
     depositDays: Number(s.depositDays ?? 14),
     forcePayDays: Number(s.forcePayDays ?? 14),
     cancelDays: Number(s.cancelDays ?? 14),
-    emailFrom: str(s.emailFrom),
-    terms: str(s.terms)
+    emailFrom: str(s.emailFrom)
   })
 })

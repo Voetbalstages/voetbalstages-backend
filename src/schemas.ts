@@ -84,8 +84,7 @@ export const OrganizationSchema = z
     name: z.string(),
     path: z.string(),
     url: z.string(),
-    mollieProfileId: z.string().optional().openapi({ description: 'Staff only (ADMIN, or MANAGER of this organization).' }),
-    terms: z.string().optional().openapi({ description: 'Staff only here; public via `/organizations/{path}/terms`.' })
+    mollieProfileId: z.string().optional().openapi({ description: 'Staff only (ADMIN, or MANAGER of this organization).' })
   })
   .openapi('Organization')
 
@@ -224,8 +223,7 @@ export const SettingsSchema = z
     depositDays: z.number().optional().openapi({ description: 'Staff only.' }),
     forcePayDays: z.number().optional().openapi({ description: 'Staff only.' }),
     cancelDays: z.number().optional().openapi({ description: 'Staff only.' }),
-    emailFrom: z.string().optional().openapi({ description: 'Staff only.' }),
-    terms: z.string().optional().openapi({ description: 'Staff only here; public via `/terms`.' })
+    emailFrom: z.string().optional().openapi({ description: 'Staff only.' })
   })
   .openapi('Settings')
 

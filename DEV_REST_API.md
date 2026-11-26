@@ -419,8 +419,7 @@ Registration object:
 
 `status` ∈ `open`, `payment_pending`, `confirmed`, `deposited`, `canceled`, `refunded`.
 
-Also included: `shortSize`, `shoeSize`, `camp.name` and `organizationId` (to look up whose
-terms apply).
+Also included: `shortSize`, `shoeSize`, `camp.name` and `organizationId`.
 
 `canCancel` is server-computed: `true` only for `open`, `confirmed` and `deposited`, and
 only while the camp start is further away than `Settings.cancelDays`. The client must use
@@ -442,18 +441,16 @@ total and the client should refresh its cached user with it.
 
 ---
 
-## 10. Organizations, terms and settings
+## 10. Organizations and settings
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
-| `GET` | `/api/v1/organizations/{id}` | public | By id — used at checkout to show whose terms apply |
+| `GET` | `/api/v1/organizations/{id}` | public | By id |
 | `GET` | `/api/v1/organizations/by-path/{path}` | public | By slug |
-| `GET` | `/api/v1/terms` | public | Global terms HTML |
-| `GET` | `/api/v1/organizations/{path}/terms` | public | Organization-specific terms HTML |
 | `GET` | `/api/v1/settings` | public | Public settings subset |
 
-The client routes `/algemene_voorwaarden` and `/algemene_voorwaarden_{path}` map onto the
-two terms endpoints; both return raw HTML inside `{ "terms": "<html>" }`.
+The API has no terms: the website shows one terms page, written in its CMS, for all
+organizations.
 
 Organization object: `{ "id": "…", "name": "…", "path": "v", "url": "<SHOP_URL>/v" }`.
 
@@ -537,8 +534,6 @@ POST   /organizations              (ADMIN)
 PATCH  /organizations/{id}         (ADMIN)
 GET    /organizations/{id}
 GET    /organizations/by-path/{path}
-GET    /organizations/{path}/terms
-GET    /terms
 GET    /settings
 PATCH  /settings                   (ADMIN)
 
@@ -583,8 +578,8 @@ staff, `organizations` (all of them for an admin): what the organization switche
 | `GET /camps`, `GET /camps/{id}` | not `HIDDEN` | **ADMIN**: all statuses; **MANAGER**: also `HIDDEN` of own organizations. Extra filter `status` (stored status) |
 | `GET /locations`, `/{id}`, `/by-path/{path}`, `/{id}/camps` | not `HIDDEN` | same rule as camps; `visibility` filter accepts `HIDDEN` |
 | `GET /camps/{id}/registrations` | own registrations for the camp | **every** registration of the camp (all parents, all statuses, optional `status`) |
-| `GET /organizations`, `/{id}`, `/by-path/{path}` | `id`, `name`, `path`, `url` | adds `mollieProfileId` and `terms` (ADMIN, or MANAGER of that organization) |
-| `GET /settings` | `earlyBirdToInc` only | adds `earlyBirdDiscount`, `depositDays`, `forcePayDays`, `cancelDays`, `emailFrom`, `terms` |
+| `GET /organizations`, `/{id}`, `/by-path/{path}` | `id`, `name`, `path`, `url` | adds `mollieProfileId` (ADMIN, or MANAGER of that organization) |
+| `GET /settings` | `earlyBirdToInc` only | adds `earlyBirdDiscount`, `depositDays`, `forcePayDays`, `cancelDays`, `emailFrom` |
 | `GET /me` | the user | adds `organizations` |
 
 Camp and location objects always include the extra fields `storedStatus`, `cost`, `deposit`,
