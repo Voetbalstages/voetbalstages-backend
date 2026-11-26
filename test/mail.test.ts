@@ -10,7 +10,14 @@ const registrations = [
     location: { name: 'Antwerpen' }
   }
 ]
-const order = { name: 'Jan', registrations, statusTranslations, orderId: '20260721-483920', orderLink: 'https://shop.test/bestellingen/20260721-483920' }
+const order = {
+  name: 'Jan',
+  registrations,
+  statusTranslations,
+  orderId: '20260721-483920',
+  orderLink: 'https://shop.test/bestellingen/20260721-483920',
+  locationLinks: [{ url: 'https://shop.test/antwerpen', name: 'Antwerpen' }]
+}
 
 describe('email templates', () => {
   it('magic link', async () => {
@@ -28,6 +35,12 @@ describe('email templates', () => {
       expect(html).toContain('Lars')
       expect(html).toContain('06/07/2026')
       expect(html).toContain('20260721-483920')
+      expect(html).toContain('https://shop.test/voetbalstages-logo.png')
+      expect(html).not.toContain('shop.voetbalstages.be')
+      // Confirmations lead to the location's page, a cancellation to booking another stage.
+      expect(html).toContain(
+        template === 'registrationCanceled' ? 'https://shop.test/inschrijven' : 'href="https://shop.test/antwerpen"'
+      )
     }
   )
 })

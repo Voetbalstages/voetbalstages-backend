@@ -285,7 +285,7 @@ export const loadRegistrationRefs = async (regs: RegistrationLike[]) => {
   ])
   const locIds = [...new Set(camps.map(c => String(c.locationId)))]
   const locations = locIds.length
-    ? await Locations.find({ _id: { $in: locIds } }, 'name').lean()
+    ? await Locations.find({ _id: { $in: locIds } }, 'name path').lean()
     : []
   return {
     camps: new Map(camps.map(c => [String(c._id), c as CampLike])),

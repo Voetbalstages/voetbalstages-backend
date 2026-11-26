@@ -37,12 +37,20 @@ export const sendOrderMail = async ({
       location: (camp && refs.locations.get(String(camp.locationId))) || { name: '' }
     }
   })
+  // The practical information of a stage is on the page of its location.
+  const locationLinks = new Map<string, string>()
+  for (const r of registrations) {
+    const camp = r.campId ? refs.camps.get(String(r.campId)) : undefined
+    const location = camp && refs.locations.get(String(camp.locationId))
+    if (location?.path) locationLinks.set(`${env.SHOP_URL}/${location.path}`, location.name ?? location.path)
+  }
   await sendMail(user.email, template, {
     name: user.firstName,
     registrations: populated,
     statusTranslations,
     orderId,
     orderLink: `${env.SHOP_URL}/bestellingen/${orderId}`,
+    locationLinks: [...locationLinks].map(([url, name]) => ({ url, name })),
     ...extra
   })
 }

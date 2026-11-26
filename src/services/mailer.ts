@@ -51,9 +51,12 @@ const getEmail = () => {
   return email
 }
 
+/** What every template can use besides its own data. */
+const withDefaults = (data: Record<string, unknown>) => ({ shopUrl: env.SHOP_URL, ...data, formatDate })
+
 /** Renders subject + inlined HTML without sending (tests, previews). */
 export const renderMail = async (template: Template, data: Record<string, unknown>) => {
-  const locals = { ...data, formatDate }
+  const locals = withDefaults(data)
   const [subject, html] = await Promise.all([
     getEmail().render(`${template}/subject`, locals),
     getEmail().render(`${template}/html`, locals)
@@ -80,7 +83,7 @@ export const sendMail = async (to: string, template: Template, data: Record<stri
     await getEmail().send({
       template,
       message: { from: await fromAddress(), to },
-      locals: { ...data, formatDate }
+      locals: withDefaults(data)
     })
     logger.info({ to, template }, 'mail sent')
   } catch (err) {
