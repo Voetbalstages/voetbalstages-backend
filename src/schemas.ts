@@ -98,7 +98,6 @@ export const LocationSchema = z
     logo: z.object({ uri: z.string(), name: z.string() }).nullable(),
     address: AddressSchema.nullable(),
     addressString: z.string(),
-    extInfo: z.string(),
     message: z.string(),
     organization: OrgRef.nullable(),
     organizationId: z.string().nullable(),

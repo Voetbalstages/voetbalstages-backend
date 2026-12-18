@@ -10,8 +10,7 @@ const settingsSchema = new Schema(
     depositDays: { type: Number, default: 14 },
     forcePayDays: { type: Number, default: 14 },
     emailFrom: String,
-    cancelDays: { type: Number, default: 14 },
-    terms: String
+    cancelDays: { type: Number, default: 14 }
   },
   { timestamps: true, ...legacy }
 )

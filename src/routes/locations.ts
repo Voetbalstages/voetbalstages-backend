@@ -31,7 +31,6 @@ const LocationBody = z
     path: z.string().regex(SLUG).max(60),
     organizationId: ObjectIdParam,
     address: AddressInput,
-    extInfo: z.string().max(500),
     message: z.string().max(5000),
     visibility: z.enum(visibilities),
     logo: z
@@ -172,7 +171,7 @@ app.openapi(
     description:
       '**Requires: ADMIN.** `name`, `path` and `organizationId` are required; the organization ' +
       'decides the organization of the location\'s camps. `visibility` defaults to `HIDDEN`.',
-    request: body(LocationBody.partial({ address: true, extInfo: true, message: true, visibility: true, logo: true })),
+    request: body(LocationBody.partial({ address: true, message: true, visibility: true, logo: true })),
     responses: { 201: json(LocationSchema, 'Created'), ...errorResponses(400, 401, 403, 409) }
   }),
   async c => {

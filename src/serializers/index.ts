@@ -147,7 +147,6 @@ export interface LocationLike {
   name?: string | null
   path?: string | null
   address?: Record<string, any> | null
-  extInfo?: string | null
   message?: string | null
   logo?: { uri?: string | null; name?: string | null } | null
   organizationId?: Id | null
@@ -165,7 +164,6 @@ export const serializeLocations = async (locations: LocationLike[]): Promise<Loc
       logo: l.logo ? { uri: str(l.logo.uri), name: str(l.logo.name) } : null,
       address: serializeAddress(l.address),
       addressString: `${str(a.streetAddress)}, ${str(a.postcode)} ${str(a.district || a.city)}`,
-      extInfo: str(l.extInfo),
       message: str(l.message),
       organization: l.organizationId ? (orgs.get(String(l.organizationId)) ?? null) : null,
       organizationId: l.organizationId ? String(l.organizationId) : null,

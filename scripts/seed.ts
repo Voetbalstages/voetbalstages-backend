@@ -63,7 +63,6 @@ export const seed = async ({
     forcePayDays: 14,
     cancelDays: 14,
     emailFrom,
-    terms: '<h1>Algemene voorwaarden</h1><p>Dev terms. Not legal text.</p>',
     createdAt: new Date(),
     updatedAt: new Date()
   })
@@ -72,8 +71,8 @@ export const seed = async ({
   const orgV = id()
   const orgK = id()
   await Organizations.collection.insertMany([
-    { _id: orgV, name: 'Voetbalstages', path: 'v', mollieProfileId: mollieProfileId || 'pfl_devvoetbal', terms: '<h1>Voetbalstages</h1><p>Voorwaarden van Voetbalstages.</p>' },
-    { _id: orgK, name: 'Keeper Academy', path: 'keeper', mollieProfileId: mollieProfileId || 'pfl_devkeeper', terms: '<h1>Keeper Academy</h1><p>Voorwaarden van Keeper Academy.</p>' }
+    { _id: orgV, name: 'Voetbalstages', path: 'v', mollieProfileId: mollieProfileId || 'pfl_devvoetbal' },
+    { _id: orgK, name: 'Keeper Academy', path: 'keeper', mollieProfileId: mollieProfileId || 'pfl_devkeeper' }
   ])
 
   // --- locations
@@ -84,7 +83,6 @@ export const seed = async ({
     organizationId,
     visibility,
     address: { streetAddress: `Sportlaan 1`, postcode, city, district: '', province: '', formatted: `Sportlaan 1, ${postcode} ${city}`, lat, lng },
-    extInfo: `https://www.voetbalstages.test/info/${path}`,
     message: ''
   })
   const antwerpen = loc('Antwerpen', 'antwerpen', orgV, 'Antwerpen', '2000', 51.2194, 4.4025)

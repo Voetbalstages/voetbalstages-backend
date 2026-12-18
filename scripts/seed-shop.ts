@@ -86,7 +86,6 @@ for (const l of locations) {
     visibility: 'VISIBLE',
     address,
     logo: { uri: `${env.SHOP_URL}/img/clubs/${l.logo}.png`, name: `${l.logo}.png` },
-    extInfo: '',
     message: l.path === 'kfc-heist' ? '<p>Opvang start hier om <strong>8:30</strong>.</p>' : ''
   }
   const existing = await Locations.findOne({ path: l.path }).lean()

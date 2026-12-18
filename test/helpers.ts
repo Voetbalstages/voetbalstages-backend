@@ -56,7 +56,6 @@ export const seedSettings = (overrides: Record<string, unknown> = {}) =>
     forcePayDays: 14,
     cancelDays: 14,
     emailFrom: 'test@voetbalstages.be',
-    terms: '<p>Global terms</p>',
     ...overrides
   })
 
@@ -67,7 +66,6 @@ export const seedOrg = async (overrides: Record<string, unknown> = {}) => {
     name: 'Voetbalstages',
     path: 'v',
     mollieProfileId: 'pfl_abcdefghij',
-    terms: '<p>Org terms</p>',
     ...overrides
   })
   return _id

@@ -6,9 +6,7 @@ const locationSchema = new Schema(
   {
     name: String,
     address: addressSchema,
-    image: String,
     path: String,
-    extInfo: String,
     message: String,
     organizationId: Schema.Types.ObjectId,
     logo: fileSchema,
