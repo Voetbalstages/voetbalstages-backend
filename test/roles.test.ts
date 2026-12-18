@@ -58,6 +58,16 @@ describe('role checks on shared routes', () => {
     expect((await api('GET', `/registrations?userId=${other}`, undefined, { cookie: w.cookie })).body).toHaveLength(1)
   })
 
+  it('staff cannot place an order, parents can', async () => {
+    const w = await world()
+    const body = { registrations: [{ campId: String(w.campId), studentId: String(w.studentId) }] }
+    for (const role of ['ADMIN', 'MANAGER'] as const) {
+      const res = await api('POST', '/orders', body, { cookie: await staff(role, [w.orgId]) })
+      expect(res.status).toBe(403)
+    }
+    expect((await api('POST', '/orders', body, { cookie: w.cookie })).status).toBe(201)
+  })
+
   it('admin can edit and delete any student, parents only their own', async () => {
     const w = await world()
     const other = await seedUser()

@@ -1,10 +1,11 @@
 import { createRoute, z } from '@hono/zod-openapi'
 import { Camps, Registrations, Users, getSettings, type UserDoc } from '../db/models/index.js'
 import { router } from '../lib/router.js'
-import { notFound } from '../lib/errors.js'
+import { forbidden, notFound } from '../lib/errors.js'
 import { ObjectIdParam, OrderSchema, PaginationQuery, booleanQuery, errorResponses, json } from '../schemas.js'
 import { serializeOrders, type RegistrationLike } from '../serializers/index.js'
 import { requireUser } from '../auth/session.js'
+import { optionalStaff } from '../auth/staff.js'
 import { createOrder, payOrder } from '../services/orders.js'
 
 const app = router()
@@ -111,6 +112,8 @@ app.openapi(
   }),
   async c => {
     const user = requireUser(c)
+    // Staff look at the website as visitors, but do not book: the order would be theirs.
+    if (optionalStaff(c)) throw forbidden('Staff accounts cannot place orders')
     const { orderId, payUrl, credit } = await createOrder(user, c.req.valid('json'))
     return c.json({ order: await loadOrder(user, orderId), payUrl, credit }, 201)
   }
